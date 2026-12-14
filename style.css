@@ -1,0 +1,371 @@
+/* ============================================================
+   VARIABLES Y COLORES
+   ============================================================ */
+:root {
+  --morado: #7C3AED;
+  --morado-osc: #2E1065;
+  --morado-noche: #170A24;
+  --lila: #E9D5FF;
+  
+  --w: min(88vw, 400px); /* Ancho del papel y del sobre */
+  --suave: cubic-bezier(.2, .85, .25, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--morado-noche);
+  font-family: 'Caveat', cursive;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================================
+   FONDO (foto9)
+   ============================================================ */
+.fondo {
+  position: fixed;
+  inset: -40px;
+  z-index: 0;
+  background: url("fotos/foto9.jpeg") center / cover no-repeat;
+  background-color: var(--morado-noche);
+  
+  /* 👇 AQUÍ HACEMOS QUE LA FOTO DE FONDO SE VEA MÁS NÍTIDA 👇 */
+  filter: blur(4px) saturate(1.1) brightness(0.8); /* Menos blur y más brillo */
+  transform: scale(1.05);
+}
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* Un velo un poquito más suave para no oscurecer tanto la foto */
+  background: radial-gradient(ellipse at 50% 40%, rgba(124, 58, 237, 0.1), rgba(23, 10, 36, 0.7));
+}
+
+/* ============================================================
+   ESCENA
+   ============================================================ */
+.escena {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ============================================================
+   LA CARTA (Papel Transparente)
+   ============================================================ */
+.papel {
+  position: absolute;
+  top: 6dvh;
+  left: 50%;
+  transform: translateX(-50%) translateY(150px);
+  z-index: 5;
+  width: var(--w);
+  height: 72dvh; 
+  padding: 30px 20px 0; 
+  
+  /* 👇 AQUÍ HACEMOS QUE EL PAPEL SEA MÁS TRANSPARENTE PARA VER LA FOTO 👇 */
+  background: rgba(253, 251, 247, 0.3); /* Opacidad bajada a 0.3 */
+  backdrop-filter: blur(2px); /* Menos desenfoque en el cristal */
+  -webkit-backdrop-filter: blur(2px);
+  
+  /* Bordes de sello postal */
+  --r: 8px;
+  --s: 16px;
+  mask: 
+    radial-gradient(var(--r) at 50% 0, #0000 98%, #000) 50% 0/var(--s) 100% repeat-x,
+    radial-gradient(var(--r) at 50% 100%, #0000 98%, #000) 50% 100%/var(--s) 100% repeat-x,
+    radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 50%/100% var(--s) repeat-y,
+    radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 50%/100% var(--s) repeat-y;
+  -webkit-mask: 
+    radial-gradient(var(--r) at 50% 0, #0000 98%, #000) 50% 0/var(--s) 100% repeat-x,
+    radial-gradient(var(--r) at 50% 100%, #0000 98%, #000) 50% 100%/var(--s) 100% repeat-x,
+    radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 50%/100% var(--s) repeat-y,
+    radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 50%/100% var(--s) repeat-y;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  
+  color: var(--morado-osc);
+  text-align: center;
+  opacity: 0;
+  transition: transform 1s var(--suave) 0.5s, opacity 0.3s ease 0.5s;
+}
+
+.abierta .papel {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Textos de la dedicatoria (con sombra sutil para que se lean bien sobre la foto) */
+.papel__titulo {
+  margin: 0 0 10px;
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(1.8rem, 4.5dvh, 2.5rem);
+  color: var(--morado);
+  line-height: 1;
+  text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+}
+
+.papel__texto {
+  margin: 0 0 10px;
+  font-size: clamp(0.95rem, 2dvh, 1.15rem); 
+  line-height: 1.25;
+  font-weight: 700; /* Un poco más grueso para contrastar con la foto */
+  color: #1A0A2E; /* Morado casi negro para legibilidad */
+}
+
+.papel__firma {
+  margin: 5px 0 0;
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(1.3rem, 3dvh, 1.8rem);
+  color: var(--morado);
+  text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+}
+
+/* ============================================================
+   CARRUSEL (Flotando sobre el papel)
+   ============================================================ */
+.galeria {
+  position: absolute;
+  bottom: 40dvh; /* Bajado un poco porque el sobre ahora es más plano */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6; 
+  width: var(--w);
+  height: 160px; 
+  
+  opacity: 0;
+  transition: opacity 0.5s ease 1s;
+}
+
+.abierta .galeria {
+  opacity: 1;
+}
+
+.carrusel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.carrusel::-webkit-scrollbar { display: none; }
+.abierta .carrusel { pointer-events: auto; }
+
+/* Fotos del carrusel */
+.foto {
+  flex: 0 0 auto;
+  height: 100%; 
+  max-height: 140px; 
+  aspect-ratio: 3 / 4;
+  scroll-snap-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8) translateY(20px);
+  transition: transform 0.8s var(--suave), opacity 0.4s ease;
+  transition-delay: calc(1s + min(var(--i), 6) * 0.1s);
+}
+
+.abierta .foto {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.foto__btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  cursor: zoom-in;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  transform: rotate(var(--rot, 0deg)) scale(var(--esc, 1));
+  opacity: var(--op, 1);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.foto__btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* ============================================================
+   EL SOBRE (Ancho completo, pero más aplastado/bajo)
+   ============================================================ */
+.sobre {
+  position: absolute;
+  z-index: 10; 
+  left: 50%;
+  bottom: 0vh;
+  transform: translateX(-50%);
+  width: var(--w); /* 👈 Mismo ancho que el papel */
+  aspect-ratio: 10 / 4.5; /* 👈 Lo hacemos más bajo/aplastado */
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: pointer-events 0s ease 0.5s;
+}
+
+/* El sobre ya no bloquea los clics en las fotos al abrirse */
+.abierta .sobre {
+  pointer-events: none; 
+}
+
+.sobre__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #B795DA, #9C77C6);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+.sobre__frente {
+  position: absolute;
+  inset: 0;
+  z-index: 15; 
+  border-radius: 12px;
+  background: linear-gradient(180deg, #F3EAFA 0%, #E4D3F2 100%);
+  /* Ajustamos la V para que funcione con el sobre más plano */
+  clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+}
+
+.sobre__tapa {
+  position: absolute;
+  z-index: 20;
+  left: 0; top: 0; width: 100%; 
+  height: 60%; /* Ajustado para el nuevo tamaño */
+  transform-origin: 50% 0;
+  transform: perspective(900px) rotateX(0deg);
+  transition: transform 0.8s ease, opacity 0.5s ease;
+}
+.sobre__tapa-i {
+  display: block; width: 100%; height: 100%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, #CDB2E8, #DCC9EF);
+}
+
+/* Textos del sobre */
+.sobre__para, .sobre__pista {
+  position: absolute;
+  left: 0; right: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 25;
+}
+.sobre__para {
+  bottom: 100%; margin-bottom: 20px;
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(2.4rem, 7dvh, 3.8rem);
+  color: #fff;
+  text-shadow: 0 3px 18px rgba(20, 5, 35, 0.8);
+}
+.sobre__pista {
+  top: 100%; margin-top: 15px;
+  font-size: clamp(1.3rem, 3dvh, 1.8rem);
+  font-weight: 700; color: var(--lila);
+  animation: sube 1.8s ease-in-out infinite;
+}
+
+.sello {
+  position: absolute;
+  z-index: 30;
+  left: 50%; top: 60%; /* Centrado en la nueva V */
+  width: 20%; /* Un poquito más chico para que quede bien */
+  transform: translate(-50%, -50%);
+  animation: latido 1.8s ease-in-out infinite;
+}
+.sello__svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.4)); }
+.sello__svg text { fill: #F3E6FF; font-family: 'Pinyon Script', cursive; font-size: 44px; }
+
+/* ---- Estado Abierto ---- */
+.abierta .sobre__tapa {
+  transform: perspective(900px) rotateX(180deg);
+  opacity: 0;
+}
+.abierta .sobre__para, .abierta .sobre__pista, .abierta .sello {
+  opacity: 0; animation: none;
+}
+
+/* ============================================================
+   VISOR Y FLECHAS
+   ============================================================ */
+.flecha {
+  display: none;
+  position: absolute; 
+  top: 50%; 
+  z-index: 7;
+  width: 32px; height: 32px; margin-top: -16px;
+  padding: 0; border: 0; border-radius: 50%;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--morado);
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.flecha--izq { left: 0px; }
+.flecha--der { right: 0px; }
+.abierta .flecha { opacity: 1; pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .flecha { display: grid; }
+}
+
+.visor {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background: rgba(26, 8, 42, 0.9);
+  backdrop-filter: blur(8px);
+  cursor: zoom-out; opacity: 0; visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s 0.3s;
+}
+.visor.on { opacity: 1; visibility: visible; transition: opacity 0.3s ease; }
+.visor img {
+  max-width: 90vw; max-height: 80dvh;
+  border: 10px solid #FDFBF7; border-radius: 4px;
+  transform: scale(0.8); transition: transform 0.3s var(--suave);
+}
+.visor.on img { transform: scale(1); }
+.visor__cerrar {
+  position: absolute; top: 20px; right: 20px;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: rgba(255,255,255,0.9); color: var(--morado);
+  display: grid; place-items: center; cursor: pointer;
+}
+
+@keyframes latido {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+@keyframes sube {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
